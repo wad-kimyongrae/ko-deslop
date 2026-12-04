@@ -7,11 +7,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scan
 
 # 교체어 함정: 분석 동사를 바꾼답시고 넣기 쉬운 또 다른 AI 표현
-TRAPS = re.compile(r'확인된다|확인됐다|밝혀졌다|밝혀진다|포착|시사|드러났다|드러난다|짚어|가려낸|부각|견인|기여한다|도모')
+TRAPS = re.compile(r'확인됐다|밝혀졌다|시사|부각|견인|기여한다|도모')  # 나머지는 scan 분석 동사가 이미 잡는다
 
 # 사용자가 직접 고친 선호 표현. (정규식, 제안). examples.md 와 patterns.md 의 전/후에서 모은 것.
 LEXICON = [
-    (r'막는다|막아|막혀', '막는다 -> 방해한다'),
+    (r'막는다|막아|막혀', '막는다 -> 방해한다 (방해의 뜻일 때만. 에러를 막는다처럼 방지의 뜻이면 유지)'),
     (r'알게 됐[고다]|알게 되었[고다]', '"알게 됐다"로 늘이지 말고 사실을 직접 쓴다 (있었고)'),
     (r'이번에는 .{0,20}(하나|뿐)였지만', '"~에서 발견된 문제였지만"으로'),
     (r'확인할 (수 있는 )?(이력|방법|근거)', '확인할 X -> 확인 가능한 X'),
@@ -88,9 +88,28 @@ def sentences(text):
     parts = re.split(r'(?<=[.!?])\s+|\n', text)
     return [p.strip() for p in parts if p.strip()]
 
+def body_text(raw):
+    lines = raw.splitlines()
+    if lines and lines[0].strip() == '---':  # frontmatter 건너뛰기
+        end = next((i for i, l in enumerate(lines[1:], 1) if l.strip() == '---'), 0)
+        lines = lines[end + 1:]
+    inc, out = False, []
+    for l in lines:
+        t = l.strip()
+        if t.startswith('```'):
+            inc = not inc; continue
+        if inc or not t or t.startswith(('|', '>', '#', '---')):
+            continue
+        out.append(t)
+    return '\n'.join(out)
+
+# 문맥 없이는 오탐이 큰 규칙. 걸려도 FAIL 로 세지 않고 참고로만 출력한다.
+SOFT = re.compile(r'쓴다 ->|막는다 ->|곳"으로|지표 코드는|"판정" 대신|영문 약어 뒤 조사')
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else None
-    text = open(path, encoding='utf-8').read() if path else sys.stdin.read()
+    raw = open(path, encoding='utf-8').read() if path else sys.stdin.read()
+    text = body_text(raw)
     problems = []
     rules = [(st, n, r) for st, lst in scan.STAGES.items() for n, r in lst if r]
     sents = sentences(text)
@@ -122,10 +141,18 @@ def main():
     for i in range(len(ends) - 3):
         if len(set(ends[i:i + 4])) == 1:
             problems.append(('document', '같은 어미 4연속', ' / '.join(sents[i:i + 4])[:120]))
-    if not problems:
-        print('PASS: 걸린 표현 없음'); return
-    print(f'FAIL: {len(problems)}건')
+    seen, uniq = set(), []
     for st, n, s in problems:
+        if (n, s) not in seen:
+            seen.add((n, s)); uniq.append((st, n, s))
+    soft = [p for p in uniq if SOFT.search(p[1])]
+    hard = [p for p in uniq if not SOFT.search(p[1])]
+    for st, n, s in soft:
+        print(f'  (참고) [{st}/{n}] {s[:120]}')
+    if not hard:
+        print('PASS: 걸린 표현 없음' + (f' (참고 {len(soft)}건)' if soft else '')); return
+    print(f'FAIL: {len(hard)}건')
+    for st, n, s in hard:
         print(f'  [{st}/{n}] {s[:120]}')
     sys.exit(1)
 

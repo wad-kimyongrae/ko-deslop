@@ -1,5 +1,9 @@
 {
   "name": "ko-deslop",
-  "version": "0.1.0",
-  "description": "한국어 글의 AI 말투를 탐지하고 사람이 쓴 글처럼 고치는 스킬"
+  "version": "0.2.0",
+  "description": "한국어 글의 AI 말투를 탐지하고 사람이 쓴 글처럼 고치는 스킬",
+  "author": { "name": "usageness" },
+  "license": "MIT",
+  "repository": "https://github.com/wad-kimyongrae/ko-deslop",
+  "keywords": ["korean", "writing", "editing", "skill"]
 }

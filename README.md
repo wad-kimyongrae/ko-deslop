@@ -73,15 +73,17 @@ plugins/ko-deslop/
   .claude-plugin/plugin.json
   skills/ko-deslop/
     SKILL.md                           진입점과 절차
-    patterns.md                        패턴 42종과 재작성 규칙
-    examples.md                        전/후 예시
+    patterns.md                        패턴 1~30번과 재작성 규칙
+    patterns-extra.md                  문체 세부 규칙 31~42번
+    examples.md                        대표 전/후 예시
+    examples-archive.md                추가 전/후 예시
     stages/                            단계별 검수 기준
     scripts/scan.py, check.py          후보 탐지, 결과 점검
 ```
 
 ## 패턴을 추가하려면
 
-AI 같다고 느낀 문장이 새 유형이면 `patterns.md`에 규칙을 한 줄 추가하고 `examples.md`에 전/후 쌍을 더합니다.
+AI 같다고 느낀 문장이 새 유형이면 `patterns.md`(31번 이후는 `patterns-extra.md`)에 규칙을 한 줄 추가하고 `examples.md`에 전/후 쌍을 더합니다.
 
 ## 라이선스
 
