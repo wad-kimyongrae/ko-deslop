@@ -1,0 +1,11 @@
+{
+  "name": "ko-deslop",
+  "owner": { "name": "usageness" },
+  "plugins": [
+    {
+      "name": "ko-deslop",
+      "source": "./plugins/ko-deslop",
+      "description": "한국어 문서·PR 본문·Slack에서 AI가 쓴 티가 나는 문장을 찾아 사람이 쓴 글처럼 고치는 스킬"
+    }
+  ]
+}
