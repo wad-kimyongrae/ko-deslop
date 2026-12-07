@@ -74,7 +74,7 @@ plugins/ko-deslop/
   skills/ko-deslop/
     SKILL.md                           진입점과 절차
     patterns.md                        패턴 1~30번과 재작성 규칙
-    patterns-extra.md                  문체 세부 규칙 31~43번
+    patterns-extra.md                  문체 세부 규칙 31~44번
     examples.md                        대표 전/후 예시
     examples-archive.md                추가 전/후 예시
     stages/                            단계별 검수 기준
